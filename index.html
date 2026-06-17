@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radicados Lane - Control de Radicados</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+min-height: 100vh;
+padding: 20px 15px;
+color: #e0e0e0;
+}
+
+.container {
+max-width: 700px;
+margin: 0 auto;
+}
+
+.company-header {
+text-align: center;
+padding: 25px;
+background: rgba(255,255,255,0.1);
+border-radius: 20px;
+margin-bottom: 25px;
+border: 2px solid rgba(255,255,255,0.2);
+}
+
+.company-name {
+font-size: 2.2rem;
+font-weight: 700;
+color: #fff;
+margin-bottom: 8px;
+text-shadow: 0 0 20px rgba(100,180,255,0.5);
+}
+
+.company-tagline {
+color: #aaa;
+font-size: 0.95rem;
+}
+
+.clock-section {
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 20px;
+padding: 30px;
+text-align: center;
+margin-bottom: 25px;
+backdrop-filter: blur(10px);
+}
+
+.clock-section h1 {
+font-size: 1.3rem;
+color: #aaa;
+margin-bottom: 5px;
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+
+.clock-section .country {
+font-size: 0.95rem;
+color: #fdd835;
+margin-bottom: 15px;
+}
+
+.clock-display {
+font-size: 3.5rem;
+font-weight: 700;
+color: #fff;
+font-variant-numeric: tabular-nums;
+text-shadow: 0 0 20px rgba(100,180,255,0.4);
+font-family: 'Courier New', monospace;
+}
+
+.clock-date {
+font-size: 1.1rem;
+color: #999;
+margin-top: 10px;
+}
+
+.clock-day-type {
+display: inline-block;
+margin-top: 12px;
+padding: 6px 20px;
+border-radius: 20px;
+font-size: 0.85rem;
+font-weight: 600;
+}
+
+.status-business-day {
+background: rgba(76,175,80,0.25);
+color: #66bb6a;
+border: 1px solid #66bb6a55;
+}
+.status-holiday {
+background: rgba(244,67,54,0.25);
+color: #ef5350;
+border: 1px solid #ef535055;
+}
+.status-weekend {
+background: rgba(255,193,7,0.25);
+color: #ffca28;
+border: 1px solid #ffca2855;
+}
+
+.schedule-section {
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 20px;
+padding: 25px;
+margin-bottom: 25px;
+backdrop-filter: blur(10px);
+}
+
+.schedule-section h2 {
+font-size: 1.1rem;
+margin-bottom: 15px;
+color: #bbb;
+text-align: center;
+}
+
+.schedule-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+
+.schedule-card {
+background: rgba(255,255,255,0.05);
+border-radius: 12px;
+padding: 15px;
+text-align: center;
+border: 1px solid rgba(255,255,255,0.08);
+}
+
+.schedule-card .label {
+font-size: 0.8rem;
+color: #888;
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-bottom: 5px;
+}
+
+.schedule-card .time {
+font-size: 1.2rem;
+font-weight: 600;
+}
+
+.schedule-card.morning .time { color: #64b5f6; }
+.schedule-card.afternoon .time { color: #ffb74d; }
+
+.work-days-note {
+text-align: center;
+margin-top: 15px;
+padding: 10px;
+background: rgba(100,181,246,0.1);
+border-radius: 10px;
+font-size: 0.9rem;
+color: #64b5f6;
+}
+
+.calculator-section {
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 20px;
+padding: 30px;
+backdrop-filter: blur(10px);
+}
+
+.calculator-section h2 {
+font-size: 1.2rem;
+color: #ddd;
+margin-bottom: 20px;
+text-align: center;
+}
+
+.input-group {
+margin-bottom: 20px;
+}
+
+.input-group label {
+display: block;
+font-size: 0.9rem;
+color: #aaa;
+margin-bottom: 8px;
+}
+
+.input-row {
+display: flex;
+gap: 10px;
+}
+
+.input-row input[type="time"],
+.input-row input[type="date"],
+.input-row input[type="number"] {
+flex: 1;
+padding: 12px 15px;
+border-radius: 12px;
+border: 1px solid rgba(255,255,255,0.15);
+background: rgba(0,0,0,0.3);
+color: #fff;
+font-size: 1.1rem;
+outline: none;
+transition: border-color 0.3s;
+}
+
+.input-row input[type="time"]:focus,
+.input-row input[type="date"]:focus,
+.input-row input[type="number"]:focus {
+border-color: #64b5f6;
+}
+
+.btn {
+padding: 12px 24px;
+border-radius: 12px;
+border: none;
+font-size: 1rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+}
+
+.btn-primary {
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: #fff;
+}
+
+.btn-primary:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+}
+
+.btn-secondary {
+background: rgba(255,255,255,0.1);
+color: #ccc;
+border: 1px solid rgba(255,255,255,0.15);
+}
+
+.btn-secondary:hover {
+background: rgba(255,255,255,0.15);
+}
+
+.btn-group {
+display: flex;
+gap: 10px;
+}
+
+.result-box {
+margin-top: 25px;
+padding: 25px;
+border-radius: 16px;
+text-align: center;
+display: none;
+animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.result-box.success {
+background: rgba(76,175,80,0.12);
+border: 1px solid rgba(76,175,80,0.3);
+display: block;
+}
+
+.result-box.warning {
+background: rgba(255,193,7,0.12);
+border: 1px solid rgba(255,193,7,0.3);
+display: block;
+}
+
+.result-label {
+font-size: 0.85rem;
+color: #999;
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-bottom: 8px;
+}
+
+.result-time {
+font-size: 2.5rem;
+font-weight: 700;
+margin-bottom: 10px;
+}
+
+.result-box.success .result-time { color: #66bb6a; }
+.result-box.warning .result-time { color: #ffca28; }
+
+.result-detail {
+font-size: 0.95rem;
+color: #bbb;
+line-height: 1.6;
+}
+
+.history-section {
+margin-top: 25px;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 20px;
+padding: 25px;
+backdrop-filter: blur(10px);
+}
+
+.history-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 15px;
+}
+
+.history-header h2 {
+font-size: 1.1rem;
+color: #bbb;
+}
+
+.history-table {
+width: 100%;
+border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+padding: 10px 12px;
+text-align: left;
+font-size: 0.9rem;
+}
+
+.history-table th {
+color: #888;
+font-weight: 600;
+text-transform: uppercase;
+font-size: 0.75rem;
+letter-spacing: 1px;
+border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.history-table td {
+border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.history-table tr:last-child td {
+border-bottom: none;
+}
+
+.empty-history {
+text-align: center;
+color: #666;
+padding: 20px;
+font-size: 0.9rem;
+}
+
+.badge {
+display: inline-block;
+padding: 3px 10px;
+border-radius: 10px;
+font-size: 0.75rem;
+font-weight: 600;
+}
+
+.badge-same-day { background: rgba(76,175,80,0.2); color: #66bb6a; }
+.badge-next-day { background: rgba(255,193,7,0.2); color: #ffca28; }
+
+.delete-btn {
+background: none;
+border: none;
+color: #ef5350;
+cursor: pointer;
+font-size: 1.1rem;
+padding: 2px 6px;
+border-radius: 6px;
+transition: background 0.2s;
+}
+
+.delete-btn:hover {
+background: rgba(244,67,54,0.2);
+}
+
+@media (max-width: 500px) {
+.company-name { font-size: 1.6rem; }
+.clock-display { font-size: 2.5rem; }
+.result-time { font-size: 2rem; }
+.schedule-grid { grid-template-columns: 1fr; }
+.input-row { flex-direction: column; }
+.btn-group { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="company-header">
+<div class="company-name">📋 Radicados Lane</div>
+<div class="company-tagline">Sistema de Control y Gestión de Radicados</div>
+</div>
+
+<div class="clock-section">
+<h1>Hora Actual</h1>
+<div class="country">🇨 Colombia (UTC-5)</div>
+<div class="clock-display" id="liveClock">00:00:00</div>
+<div class="clock-date" id="liveDate">Cargando...</div>
+<div id="workStatus"></div>
+</div>
+
+<div class="schedule-section">
+<h2>⏰ Horarios Hábiles</h2>
+<div class="schedule-grid">
+<div class="schedule-card morning">
+<div class="label">Mañana</div>
+<div class="time">8:00 AM — 11:59 AM</div>
+</div>
+<div class="schedule-card afternoon">
+<div class="label">Tarde</div>
+<div class="time">1:00 PM — 5:30 PM</div>
+</div>
+</div>
+<div class="work-days-note">
+📅 Días hábiles: Lunes a Viernes (excluyendo festivos)
+</div>
+</div>
+
+<div class="calculator-section">
+<h2>📋 Calcular Vencimiento de Radicado</h2>
+
+<div class="input-group">
+<label>Fecha de llegada del radicado:</label>
+<div class="input-row">
+<input type="date" id="arrivalDate">
+</div>
+</div>
+
+<div class="input-group">
+<label>Hora de llegada del radicado:</label>
+<div class="input-row">
+<input type="time" id="arrivalTime" step="60">
+<button class="btn btn-secondary" id="btnNow">🕐 Ahora</button>
+</div>
+</div>
+
+<div class="input-group">
+<label>Tiempo para responder (minutos):</label>
+<div class="input-row">
+<input type="number" id="responseTime" value="60" min="1" max="480">
+</div>
+</div>
+
+<div class="btn-group">
+<button class="btn btn-primary" id="btnCalculate" style="flex:1;">🔍 Calcular Vencimiento</button>
+<button class="btn btn-secondary" id="btnClear">🗑️ Limpiar</button>
+</div>
+
+<div class="result-box" id="resultBox">
+<div class="result-label">El radicado se vence</div>
+<div class="result-time" id="resultTime">--:--</div>
+<div class="result-detail" id="resultDetail"></div>
+</div>
+</div>
+
+<div class="history-section">
+<div class="history-header">
+<h2>📁 Historial de Radicados</h2>
+<button class="btn btn-secondary" id="btnClearHistory" style="padding:6px 14px; font-size:0.8rem;">Limpiar todo</button>
+</div>
+<div id="historyContent">
+<div class="empty-history">No hay radicados registrados aún</div>
+</div>
+</div>
+
+</div>
+
+<script>
+// DÍAS FESTIVOS DE COLOMBIA
+const colombianHolidays = {
+2024: ['2024-01-01', '2024-01-08', '2024-03-25', '2024-03-28', '2024-03-29', '2024-05-01', '2024-05-13', '2024-06-03', '2024-06-10', '2024-07-01', '2024-07-20', '2024-08-07', '2024-08-19', '2024-09-02', '2024-10-14', '2024-11-04', '2024-11-11', '2024-12-08', '2024-12-25'],
+2025: ['2025-01-01', '2025-01-06', '2025-03-24', '2025-04-17', '2025-04-18', '2025-05-01', '2025-06-02', '2025-06-23', '2025-06-30', '2025-07-20', '2025-08-07', '2025-08-18', '2025-09-01', '2025-10-13', '2025-11-03', '2025-11-17', '2025-12-08', '2025-12-25'],
+2026: ['2026-01-01', '2026-01-12', '2026-03-23', '2026-04-02', '2026-04-03', '2026-05-01', '2026-05-18', '2026-06-08', '2026-06-15', '2026-06-29', '2026-07-20', '2026-08-07', '2026-08-17', '2026-09-07', '2026-10-12', '2026-11-02', '2026-11-16', '2026-12-08', '2026-12-25']
+};
+
+const MORNING_START = 8 * 60;
+const MORNING_END = 12 * 60;
+const AFTERNOON_START = 13 * 60;
+const AFTERNOON_END = 17 * 60 + 30;
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+function formatDate(date) {
+return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+}
+
+function isHoliday(date) {
+const dateStr = formatDate(date);
+const year = date.getFullYear();
+return colombianHolidays[year] && colombianHolidays[year].includes(dateStr);
+}
+
+function isBusinessDay(date) {
+const day = date.getDay();
+return day >= 1 && day <= 5 && !isHoliday(date);
+}
+
+function getNextBusinessDay(date) {
+const next = new Date(date);
+next.setDate(next.getDate() + 1);
+next.setHours(0, 0, 0, 0);
+while (!isBusinessDay(next)) {
+next.setDate(next.getDate() + 1);
+}
+return next;
+}
+
+// RELOJ - FUNCIÓN CORREGIDA
+function updateClock() {
+const now = new Date();
+
+// Obtener hora de Colombia usando UTC-5
+const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+const colombiaTime = new Date(utc + (-5 * 3600000));
+
+const h = colombiaTime.getHours();
+const m = colombiaTime.getMinutes();
+const s = colombiaTime.getSeconds();
+
+document.getElementById('liveClock').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+
+const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const dayName = dias[colombiaTime.getDay()];
+const dateStr = dayName + ', ' + colombiaTime.getDate() + ' de ' + meses[colombiaTime.getMonth()] + ' de ' + colombiaTime.getFullYear();
+document.getElementById('liveDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+// Verificar estado
+const currentMins = h * 60 + m;
+const isWeekend = colombiaTime.getDay() === 0 || colombiaTime.getDay() === 6;
+const isHolidayDay = isHoliday(colombiaTime);
+const inMorning = currentMins >= MORNING_START && currentMins < MORNING_END;
+const inAfternoon = currentMins >= AFTERNOON_START && currentMins < AFTERNOON_END;
+const inWorkHours = inMorning || inAfternoon;
+
+const statusEl = document.getElementById('workStatus');
+if (isHolidayDay) {
+statusEl.innerHTML = '<span class="clock-day-type status-holiday">● Día Festivo - No hábil</span>';
+} else if (isWeekend) {
+statusEl.innerHTML = '<span class="clock-day-type status-weekend">● Fin de Semana - No hábil</span>';
+} else if (inWorkHours) {
+statusEl.innerHTML = '<span class="clock-day-type status-business-day">● Día hábil - En horario</span>';
+} else {
+statusEl.innerHTML = '<span class="clock-day-type status-business-day">● Día hábil - Fuera de horario</span>';
+}
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function calculateExpiration(arrivalDate, minutesNeeded) {
+let current = new Date(arrivalDate);
+let remaining = minutesNeeded;
+let iterations = 0;
+
+if (!isBusinessDay(current)) {
+current = getNextBusinessDay(current);
+current.setHours(8, 0, 0, 0);
+}
+
+while (remaining > 0 && iterations < 500) {
+iterations++;
+let h = current.getHours();
+let m = current.getMinutes();
+let currentMins = h * 60 + m;
+
+if (!isBusinessDay(current)) {
+current = getNextBusinessDay(current);
+current.setHours(8, 0, 0, 0);
+continue;
+}
+
+let inMorning = currentMins >= MORNING_START && currentMins < MORNING_END;
+let inAfternoon = currentMins >= AFTERNOON_START && currentMins < AFTERNOON_END;
+
+if (!inMorning && !inAfternoon) {
+if (currentMins < MORNING_START) {
+current.setHours(8, 0, 0, 0);
+} else if (currentMins >= MORNING_END && currentMins < AFTERNOON_START) {
+current.setHours(13, 0, 0, 0);
+} else {
+current = getNextBusinessDay(current);
+current.setHours(8, 0, 0, 0);
+}
+continue;
+}
+
+let periodEndMins = inMorning ? MORNING_END : AFTERNOON_END;
+let available = periodEndMins - currentMins;
+
+if (remaining <= available) {
+let finalMins = currentMins + remaining;
+current.setHours(Math.floor(finalMins / 60), finalMins % 60, 0, 0);
+remaining = 0;
+} else {
+remaining -= available;
+current.setHours(Math.floor(periodEndMins / 60), periodEndMins % 60, 0, 0);
+}
+}
+return current;
+}
+
+function formatTime12(date) {
+let h = date.getHours();
+let m = date.getMinutes();
+let ampm = h >= 12 ? 'PM' : 'AM';
+h = h % 12;
+if (h === 0) h = 12;
+return h + ':' + pad(m) + ' ' + ampm;
+}
+
+function isSameDay(d1, d2) {
+return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+}
+
+function getDayName(date) {
+const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+return dias[date.getDay()];
+}
+
+const arrivalDateInput = document.getElementById('arrivalDate');
+const arrivalInput = document.getElementById('arrivalTime');
+const responseInput = document.getElementById('responseTime');
+const resultBox = document.getElementById('resultBox');
+const resultTime = document.getElementById('resultTime');
+const resultDetail = document.getElementById('resultDetail');
+const historyContent = document.getElementById('historyContent');
+
+const nowInit = new Date();
+const utcInit = nowInit.getTime() + (nowInit.getTimezoneOffset() * 60000);
+const colombiaToday = new Date(utcInit + (-5 * 3600000));
+arrivalDateInput.value = formatDate(colombiaToday);
+
+let history = JSON.parse(localStorage.getItem('radicadosHistory') || '[]');
+
+document.getElementById('btnNow').addEventListener('click', () => {
+const now = new Date();
+const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+const colombiaTime = new Date(utc + (-5 * 3600000));
+arrivalInput.value = pad(colombiaTime.getHours()) + ':' + pad(colombiaTime.getMinutes());
+});
+
+document.getElementById('btnCalculate').addEventListener('click', calculate);
+
+function calculate() {
+const dateStr = arrivalDateInput.value;
+const timeStr = arrivalInput.value;
+
+if (!dateStr || !timeStr) {
+alert('Por favor ingrese la fecha y hora de llegada.');
+return;
+}
+
+const mins = parseInt(responseInput.value) || 60;
+const [h, m] = timeStr.split(':').map(Number);
+const [year, month, day] = dateStr.split('-').map(Number);
+
+const arrivalDate = new Date(year, month - 1, day, h, m, 0);
+const expirationDate = calculateExpiration(arrivalDate, mins);
+
+const nextDay = !isSameDay(arrivalDate, expirationDate);
+const notBusinessDay = !isBusinessDay(arrivalDate);
+
+let detail = 'Fecha: <strong>' + getDayName(arrivalDate) + ', ' + dateStr + '</strong><br>';
+detail += 'Hora llegada: <strong>' + formatTime12(arrivalDate) + '</strong><br>';
+detail += 'Tiempo: <strong>' + mins + ' minuto' + (mins !== 1 ? 's' : '') + '</strong><br>';
+
+if (notBusinessDay) {
+detail += '<span style="color:#ffb74d;">⚠️ Fecha no hábil. Se calculó desde el próximo día hábil.</span><br>';
+}
+
+const expDateStr = getDayName(expirationDate) + ', ' + formatDate(expirationDate);
+
+if (nextDay) {
+detail += 'Vence: <strong>' + expDateStr + ' ' + formatTime12(expirationDate) + '</strong>';
+} else {
+detail += 'Vence mismo día (' + expDateStr + ') <strong>' + formatTime12(expirationDate) + '</strong>';
+}
+
+resultTime.textContent = formatTime12(expirationDate);
+resultDetail.innerHTML = detail;
+
+resultBox.className = 'result-box ' + (nextDay || notBusinessDay ? 'warning' : 'success');
+
+const entry = {
+id: Date.now(),
+date: dateStr,
+arrival: timeStr,
+minutes: mins,
+expiration: formatTime12(expirationDate),
+expirationDate: formatDate(expirationDate),
+expirationDay: getDayName(expirationDate),
+nextDay: nextDay
+};
+
+history.unshift(entry);
+if (history.length > 50) history.pop();
+localStorage.setItem('radicadosHistory', JSON.stringify(history));
+renderHistory();
+}
+
+document.getElementById('btnClear').addEventListener('click', () => {
+arrivalInput.value = '';
+resultBox.className = 'result-box';
+resultBox.style.display = 'none';
+});
+
+function renderHistory() {
+if (history.length === 0) {
+historyContent.innerHTML = '<div class="empty-history">No hay radicados registrados</div>';
+return;
+}
+
+let html = '<table class="history-table"><thead><tr><th>#</th><th>Fecha/Hora</th><th>Min</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead><tbody>';
+
+history.forEach((entry, i) => {
+let badgeClass = entry.nextDay ? 'badge-next-day' : 'badge-same-day';
+let badgeText = entry.nextDay ? 'Día siguiente' : 'Mismo día';
+
+html += '<tr><td>' + (history.length - i) + '</td><td><strong>' + entry.date + '</strong><br><small>' + entry.arrival + '</small></td><td>' + entry.minutes + ' min</td><td><strong>' + entry.expirationDay + '</strong><br><small>' + entry.expirationDate + '<br>' + entry.expiration + '</small></td><td><span class="badge ' + badgeClass + '">' + badgeText + '</span></td><td><button class="delete-btn" onclick="deleteEntry(' + entry.id + ')">✕</button></td></tr>';
+});
+
+html += '</tbody></table>';
+historyContent.innerHTML = html;
+}
+
+function deleteEntry(id) {
+history = history.filter(e => e.id !== id);
+localStorage.setItem('radicadosHistory', JSON.stringify(history));
+renderHistory();
+}
+
+document.getElementById('btnClearHistory').addEventListener('click', () => {
+if (confirm('¿Eliminar todo el historial?')) {
+history = [];
+localStorage.setItem('radicadosHistory', JSON.stringify(history));
+renderHistory();
+}
+});
+
+renderHistory();
+</script>
+
+</body>
+</html>
